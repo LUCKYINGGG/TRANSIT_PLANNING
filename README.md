@@ -42,4 +42,6 @@ The database will manage five main categories of information:
 
 ## Project Proposal
 
-See the [full project proposal](docs/ENSF608_Transit_Project_Proposal_Draft_Ying.docx) for the preliminary entities, anticipated relationships, example database queries, and team collaboration process.
+See the [FULL PROJECT PROPOSAL] for the latest updates.
+
+[FULL PROJECT PROPOSAL]: https://docs.google.com/document/d/10N4d-Tcx0fW1N8GgefOA9WBjdIdp8dkb/edit#heading=h.g7xvyq91om3k
