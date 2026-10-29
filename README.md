@@ -29,14 +29,14 @@ The database will manage five main categories of information:
 ## Team Responsibilities
 
 | Roles                         | Team Member(s)                                         | Reviewer(s)                                  |
-| ----------------------------- | ------------------------------------------------------ | -------------------------------------------- |
-| Conceptual database modelling | Fernando Javier Rios Lucia, Tirth Shaileshkumar Parmar | Yug Dipakkumar Patel                         |
-| Logical database modelling    | Yug Dipakkumar Patel, Tirth Shaileshkumar Parmar       | Fernando Javier Rios Lucia                   |
-| Database implementation       | Gautam Patel, Yug Dipakkumar Patel, Ying Tao           | Tirth Shaileshkumar Parmar                   |
-| Data population               | Tirth Shaileshkumar Parmar, Yug Dipakkumar Patel       | Ying Tao                                     |
-| Query development             | Gautam Patel, Ying Tao                                 | Tirth Shaileshkumar Parmar                   |
-| Normalization                 | Gautam Patel, Ying Tao, Yug Dipakkumar Patel           | Fernando Javier Rios Lucia                   |
-| Database testing              | Fernando Javier Rios Lucia, Tirth Shaileshkumar Parmar | Gautam Patel, Yug Dipakkumar Patel, Ying Tao |
+| ----------------------------- | ------------------------------------------------------ | ------------------------------
+| Conceptual database modelling | Fernando Javier Rios Lucia, Tirth Shaileshkumar Parmar | Yug Dipakkumar Patel                         
+| Logical database modelling    | Yug Dipakkumar Patel, Tirth Shaileshkumar Parmar       | Fernando Javier Rios Lucia                   
+| Database implementation       | Gautam Patel, Yug Dipakkumar Patel, Ying Tao           | Tirth Shaileshkumar Parmar                   
+| Data population               | Tirth Shaileshkumar Parmar, Yug Dipakkumar Patel       | Ying Tao                                     
+| Query development             | Gautam Patel, Ying Tao                                 | Tirth Shaileshkumar Parmar                   
+| Normalization                 | Gautam Patel, Ying Tao, Yug Dipakkumar Patel           | Fernando Javier Rios Lucia                   
+| Database testing              | Fernando Javier Rios Lucia, Tirth Shaileshkumar Parmar | Gautam Patel, Yug Dipakkumar Patel, Ying Tao 
 | Documentation                 | All team members                                       | N/A                                          |
 | Project management            | All team members                                       | N/A                                          |
 
