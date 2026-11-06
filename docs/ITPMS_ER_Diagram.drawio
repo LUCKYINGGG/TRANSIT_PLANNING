@@ -43,7 +43,7 @@
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-13" parent="1" style="shape=ext;margin=3;double=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="StopFeature" vertex="1">
           <mxGeometry height="50" width="150" x="2505" y="2013" as="geometry" />
         </mxCell>
-        <mxCell id="XDsaz-Vib6IA2vIcsDA1-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="RouteStop" vertex="1">
+        <mxCell id="XDsaz-Vib6IA2vIcsDA1-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="Stop" vertex="1">
           <mxGeometry height="50" width="150" x="1805" y="2063" as="geometry" />
         </mxCell>
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="MaintenanceOrder" vertex="1">
@@ -58,7 +58,7 @@
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="TransportMode" vertex="1">
           <mxGeometry height="50" width="160" x="500" y="2863" as="geometry" />
         </mxCell>
-        <mxCell id="XDsaz-Vib6IA2vIcsDA1-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="ServiceSchedule" vertex="1">
+        <mxCell id="XDsaz-Vib6IA2vIcsDA1-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="Schedule" vertex="1">
           <mxGeometry height="50" width="180" x="2090" y="2763" as="geometry" />
         </mxCell>
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=none;strokeColor=#000000;" value="Trip" vertex="1">
@@ -309,7 +309,7 @@
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-102" edge="1" parent="1" source="XDsaz-Vib6IA2vIcsDA1-16" style="endArrow=none;html=1;fontSize=14;labelBackgroundColor=#ffffff;" target="XDsaz-Vib6IA2vIcsDA1-53" value="N">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="XDsaz-Vib6IA2vIcsDA1-103" edge="1" parent="1" source="XDsaz-Vib6IA2vIcsDA1-53" style="endArrow=none;html=1;fontSize=14;labelBackgroundColor=#ffffff;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" target="XDsaz-Vib6IA2vIcsDA1-11" value="1">
+        <mxCell id="XDsaz-Vib6IA2vIcsDA1-103" edge="1" parent="1" source="XDsaz-Vib6IA2vIcsDA1-53" style="endArrow=none;html=1;fontSize=14;labelBackgroundColor=#ffffff;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" target="XDsaz-Vib6IA2vIcsDA1-11" value="M">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2010" y="1490" as="targetPoint" />
           </mxGeometry>
@@ -674,7 +674,7 @@
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-225" edge="1" parent="1" source="XDsaz-Vib6IA2vIcsDA1-20" style="endArrow=none;html=1;fontSize=14;labelBackgroundColor=#ffffff;" target="XDsaz-Vib6IA2vIcsDA1-224" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="XDsaz-Vib6IA2vIcsDA1-226" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;dashed=1;" value="delay_minutes" vertex="1">
+        <mxCell id="XDsaz-Vib6IA2vIcsDA1-226" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;dashed=1;" value="delay_min" vertex="1">
           <mxGeometry height="40" width="141" x="3235" y="3020" as="geometry" />
         </mxCell>
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-227" edge="1" parent="1" source="XDsaz-Vib6IA2vIcsDA1-20" style="endArrow=none;html=1;fontSize=14;labelBackgroundColor=#ffffff;" target="XDsaz-Vib6IA2vIcsDA1-226" value="">
@@ -775,7 +775,7 @@
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-258" edge="1" parent="1" source="XDsaz-Vib6IA2vIcsDA1-10" style="endArrow=none;html=1;fontSize=14;labelBackgroundColor=#ffffff;" target="XDsaz-Vib6IA2vIcsDA1-257" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="XDsaz-Vib6IA2vIcsDA1-259" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" value="area" vertex="1">
+        <mxCell id="XDsaz-Vib6IA2vIcsDA1-259" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" value="area_m2" vertex="1">
           <mxGeometry height="40" width="100" x="87" y="2165" as="geometry" />
         </mxCell>
         <mxCell id="XDsaz-Vib6IA2vIcsDA1-260" edge="1" parent="1" source="XDsaz-Vib6IA2vIcsDA1-10" style="endArrow=none;html=1;fontSize=14;labelBackgroundColor=#ffffff;" target="XDsaz-Vib6IA2vIcsDA1-259" value="">
