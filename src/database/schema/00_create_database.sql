@@ -8,4 +8,4 @@
    pgAdmin: right-click Databases > Create > Database..., name it itpms
             (or run this statement in a Query Tool connected to "postgres")
    ===================================================================== */
-CREATE DATABASE itpms;
+CREATE DATABASE ITPMS;

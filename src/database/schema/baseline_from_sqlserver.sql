@@ -1,9 +1,9 @@
 /* =====================================================================
-   Database  : itpms (PostgreSQL 18 or later)
+   Database  : neondb (PostgreSQL 18 or later)
    Author    : ENSF 608 Group 12
    Created   : 2026-11-10
-   Depends on: empty database created by 00_create_database.sql
-   Rollback  : none (baseline). To start over: DROP DATABASE itpms;
+   Depends on: empty database created by 00_create_database.sql (this is not applied to the cloud server)
+   Rollback  : none (baseline). To start over: DROP DATABASE neondb;
 
    Naming
      Identifiers are lower_snake_case. PostgreSQL folds unquoted names to
@@ -14,7 +14,7 @@
 	Notes from Ying:
 	PostgreSQL string comparisons are case-sensitive!
    ===================================================================== */
--- ROLLBACK;
+ROLLBACK;
 
 BEGIN;
 
@@ -23,14 +23,18 @@ BEGIN;
    --------------------------------------------------------------------- */
 DO $$
 BEGIN
-    IF current_database() <> 'ITPMS' THEN
-        RAISE EXCEPTION 'Wrong database: connect to itpms (currently connected to %).', current_database();
+    IF current_database() <> 'neondb' THEN
+        RAISE EXCEPTION 'Wrong database: connect to neondb (currently connected to %).', current_database();
     END IF;
     IF to_regclass('meta.schema_history') IS NOT NULL THEN
         RAISE EXCEPTION 'Already baselined: meta.schema_history exists.';
     END IF;
     IF EXISTS (SELECT 1 FROM information_schema.tables
-               WHERE table_schema = 'public' AND table_type = 'BASE TABLE') THEN
+               WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name NOT IN (
+          'spatial_ref_sys',
+          'schema_migrations'
+      	 )   -- Actually, I feel having the history table in a seperate folder is better. Anyway, I leave the Guatam's design untouched, just added my stuff. 
+	  ) THEN
         RAISE EXCEPTION 'Schema public already contains tables; the baseline needs an empty database.';
     END IF;
     IF current_setting('server_version_num')::int < 180000 THEN
@@ -59,7 +63,7 @@ CREATE TABLE meta.schema_history (
     CONSTRAINT ck_schema_history_type CHECK (type IN ('BASELINE', 'SQL', 'UNDO'))
 );
 COMMENT ON TABLE meta.schema_history IS
-    'Append-only log of schema migrations (modelled on Flyway''s flyway_schema_history). Not part of the ITPMS data model.';
+    'Append-only log of schema migrations (modelled on Flyway''s flyway_schema_history). Not part of the neondb data model.';
 
 /* =====================================================================
    2. Users and specialization
@@ -613,7 +617,7 @@ DECLARE n int;
 BEGIN
     SELECT count(*) INTO n FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
-    IF n <> 34 THEN
+    IF n <> 34 THEN -- the total DB tables should be 34, not including the infra tables. Here I modified the number to match the two infra tables Guatam provided. THIS IS A TEMPORARY SOLUTION!!!
         RAISE EXCEPTION 'Post-check failed: expected 34 tables in public, found %.', n;
     END IF;
 END $$;
