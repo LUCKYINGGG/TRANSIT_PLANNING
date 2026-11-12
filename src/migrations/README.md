@@ -1,72 +1,72 @@
-# Database migrations
+# Migrations
 
-This folder holds every change made to the ITPMS database after the baseline.
+This folder has all the changes we make to the ITPMS database after the first setup (the baseline).
 
-The goal: any team member can see **who changed what, and when**, and anyone can rebuild the same database from the files in this repository.
+We are doing this so everyone in the team can check who changed what in the database and when. Also anyone can build the same database again just by running the files from this repo.
 
 ## How it works
 
-- `schema/baseline_from_sqlserver.sql` creates the 34 tables. It is version 1.
-- Every later change is one numbered SQL file in this folder.
-- Each file ends by adding one row to `meta.schema_history`, the log of applied changes.
-- Running the baseline and then every file here, in number order, gives the same database as the cloud server (Neon).
+- `schema/baseline_from_sqlserver.sql` creates the 34 tables. This is version 1.
+- Any change after that is a new numbered SQL file in this folder.
+- At the end of each file there is an INSERT that adds one row to `meta.schema_history`. That table is our log book.
+- If you run the baseline and then all the files here in order, you get the same database as the one on Neon.
 
-## Rules
+## Rules we follow
 
-1. **No changes by hand.** Do not change the structure of the cloud database directly. Every change is a file in this folder.
-2. **Claim your number.** Before writing, tell the team which version number you are taking, so two people never use the same one.
-3. **Test locally first.** Run the file on your own PostgreSQL copy until it works without errors.
-4. **Push before you apply.** The file must be on GitHub before it is run on the cloud server, so the script named in the log can always be found.
-5. **Never edit an applied file.** Once a file has run on the cloud server it is frozen. To fix a mistake, write a new migration with the next number.
-6. **One change per file.** Keep each migration small, so the log stays easy to read.
+1. Don't change tables directly on Neon. Make a file here for it.
+2. Before you start, tell the group which version number you are taking, so two people don't pick the same number.
+3. Run your file on your local PostgreSQL first and fix it until there is no error.
+4. Push the file to GitHub before you run it on Neon.
+5. If a file was already run on Neon, don't edit it. Make a new file with the next number to fix it.
+6. Keep one change in one file.
 
-The log only records changes made through these files. A change made by hand leaves no row, and nobody else will know about it.
+If someone changes the database by hand, there will be no row in the log and the rest of us won't know about it.
 
 ## File names
 
-| File | Meaning |
-|---|---|
-| `V002_add_trip_delay_view.sql` | Version 2, applies the change |
-| `U002_add_trip_delay_view.sql` | Undo file for version 2 (optional) |
-| `TEMPLATE.sql` | Starting point for a new migration |
+- `V002_add_trip_delay_view.sql` - version 2, makes the change
+- `U002_add_trip_delay_view.sql` - undo for version 2 (optional)
+- `TEMPLATE.sql` - copy this to start a new migration
 
-`V` or `U`, a three-digit version, one underscore, then a short name in lower_snake_case. The file name must match the `script` value written to the log exactly.
+Format is `V` (or `U` for undo), 3 digit version number, underscore, then a short name in small letters. The name in the `script` column of the log should be the same as the file name.
 
-## Writing a migration
+## Steps to add a migration
 
-1. Find the next free version number on the cloud server:
+1. Check the next free version number on Neon:
 
    ```sql
    SELECT max(version) + 1 AS next_version FROM meta.schema_history;
    ```
 
-2. Tell the team you are taking that number.
-3. Copy `TEMPLATE.sql` and rename the copy, for example `V003_add_route_number_unique.sql`.
-4. Fill in the header comment, your change, and the log row (see the table below).
-5. Run it on your local copy and check that your row appears in `meta.schema_history`.
+2. Message the group that you are taking that number.
+3. Copy `TEMPLATE.sql` and rename it, for example `V003_add_route_number_unique.sql`.
+4. Fill the comment at the top, write your change, and fill the log row (columns are explained below).
+5. Run it on your local database and check that your row is in `meta.schema_history`.
 6. Push the file to GitHub.
-7. Run the same file once on the cloud server and check the log again.
+7. Run the same file one time on Neon and check the log again.
 
-Every file is wrapped in `BEGIN;` and `COMMIT;`. If any statement fails, nothing is changed and no log row is written.
+Every file starts with `BEGIN;` and ends with `COMMIT;`. So if something fails in the middle, nothing is changed and no row is added to the log.
 
-## The 10 columns of `meta.schema_history`
+## Columns in meta.schema_history
 
-| Column | Filled by | What goes in |
+There are 10 columns. Some are filled automatically and some we have to write.
+
+| Column | Who fills it | What to put |
 |---|---|---|
-| `installed_rank` | Automatic | Running number. Never include it. |
-| `version` | You | The version number of the file. |
-| `description` | You | One sentence saying what the file changes. |
-| `type` | You | `'SQL'` for a change, `'UNDO'` for an undo file. `'BASELINE'` is used only by the baseline. |
-| `script` | You | The exact file name. |
-| `notes` | You (optional) | Why the change was made, or `NULL`. |
-| `installed_by` | Automatic | The login that ran the file. |
-| `installed_on` | Automatic | Date and time the file ran. |
-| `execution_time_ms` | Formula | Copy the formula from `TEMPLATE.sql` unchanged. It measures the time since `BEGIN`. |
-| `success` | You | Always `true`. A failed file is rolled back and writes no row. |
+| `installed_rank` | auto | Running number, don't write it in the INSERT. |
+| `version` | you | Version number of your file. |
+| `description` | you | One line about what the file changes. |
+| `type` | you | `'SQL'` for a normal change, `'UNDO'` for an undo file. `'BASELINE'` is only for the baseline. |
+| `script` | you | The file name. |
+| `notes` | you | Reason for the change, or `NULL` if nothing to add. |
+| `installed_by` | auto | The login that ran the file. |
+| `installed_on` | auto | Date and time when it ran. |
+| `execution_time_ms` | formula | Keep the formula from `TEMPLATE.sql` as it is. It gives the time since `BEGIN`. |
+| `success` | you | Always `true`. If the file fails it is rolled back, so there is no row anyway. |
 
-## Seeing what has changed
+## Check what has changed
 
-Run this on the cloud server to see every applied change, oldest first:
+Run this on Neon. It shows all the changes, oldest first:
 
 ```sql
 SELECT version, type, description, script, installed_by, installed_on
@@ -74,21 +74,21 @@ FROM meta.schema_history
 ORDER BY installed_rank;
 ```
 
-To read exactly what a change did, open the file named in the `script` column.
+If you want to see what a change actually did, open the file from the `script` column.
 
-## Catching up your local copy
+## Update your local database
 
-1. Run the query above on the cloud server and on your local copy.
-2. Note which versions the cloud server has that your local copy does not.
-3. Run those files on your local copy, in version order.
+1. Run the query above on Neon and on your local database.
+2. See which versions are on Neon but not in your local one.
+3. Run those files locally, in version order.
 
-## Setting up a local copy
+## Local setup
 
-1. Create an empty database named `neondb` on your own PostgreSQL 18 server. The baseline checks the name and stops if it is different.
+1. Create an empty database called `neondb` on your PostgreSQL 18. The baseline checks this name and stops if it is something else.
 2. Run `schema/baseline_from_sqlserver.sql`.
-3. Run every `V` file in this folder, in version order.
+3. Run all the `V` files from this folder in version order.
 
-## Before running anything on the cloud server
+## Be careful on Neon
 
-- Check the connection shown in your query tab. It must be the cloud server, and the file must already have passed on your local copy.
-- Never run `DROP`, `TRUNCATE` or `DELETE` statements on the cloud server outside a reviewed migration file.
+- Before you press run, look at which connection the query tab is using. Only run a file on Neon after it worked locally.
+- Don't run `DROP`, `TRUNCATE` or `DELETE` on Neon unless it is inside a migration file that the team has checked.
