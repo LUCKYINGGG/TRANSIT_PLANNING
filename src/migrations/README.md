@@ -54,6 +54,8 @@ Everything here is plain PostgreSQL (SQL and PL/pgSQL) and is run from pgAdmin 4
 | `U002__add_migration_helpers.sql` | the undo of version 2 |
 | `V003__add_trip_delay_view.sql` | version 3. Adds the view `v_trip_delay` (delay of a trip in minutes). |
 | `U003__add_trip_delay_view.sql` | the undo of version 3 |
+| `V004__correct_names_and_nullability.sql` | version 4. Corrects reviewed table/column names and nullability. |
+| `U004__correct_names_and_nullability.sql` | the undo of version 4 |
 | `baseline/` | version 1 (the 34 tables), one file per table, with an undo file for each. It has its own README. |
 | `examples/` | one worked example made from the template, with its undo. For practice on a local database only. |
 | `history_queries/` | five read-only queries to look at the log |
@@ -67,7 +69,7 @@ Everything here is plain PostgreSQL (SQL and PL/pgSQL) and is run from pgAdmin 4
 2. Build version 1 in one of two ways, not both:
    - quick: run `schema/baseline_from_sqlserver.sql`
    - step by step: run `baseline/B000`, then `B001` to `B034` in order, then `B999`
-3. Run the `V` files from this folder in number order: `V002`, then `V003`, and so on.
+3. Run the `V` files from this folder in number order: `V002`, `V003`, `V004`, and later migrations in order.
 
 **B. The existing Neon `dev` database**
 
@@ -285,4 +287,4 @@ The results of the last run are in `reports/baseline_migration_verification.md`.
 
 - Before you press run, look at which connection the query tab is using. Only run a file on Neon after it worked locally.
 - Don't run `DROP`, `TRUNCATE` or `DELETE` on Neon unless it is inside a migration file that the team has checked.
-- Before the first use on Neon, run `neon_dev_checks/N2_migration_versions.sql`. Versions 2 and 3 must both be free there. If someone already used one of them, my files need the next free numbers.
+- Before running a migration on Neon, run `neon_dev_checks/N2_migration_versions.sql` and check that the version is the next free number. Version 4 is used by `V004__correct_names_and_nullability.sql`; if it is already taken, coordinate and renumber the migration before running it.

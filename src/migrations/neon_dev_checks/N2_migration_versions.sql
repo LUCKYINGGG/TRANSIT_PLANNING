@@ -1,12 +1,8 @@
 -- Neon dev check N2: which migration versions are applied?
 -- Safe  : READ-ONLY. One SELECT. It changes nothing.
 -- Needs : meta.schema_history (check N1 says if it exists). Works before and after version 2.
--- Expect: version 1 with status APPLIED and type BASELINE. Whether versions 2 and 3 are
---         there is exactly what the team needs to know before running V002:
---           - only version 1                      -> V002 can be applied next, then V003
---           - a version 2 that is not V002__add_migration_helpers.sql
---             or a version 3 that is not V003__add_trip_delay_view.sql
---                                                 -> the number is taken; our files need new numbers
+-- Before V004, confirm versions 2 and 3 are the expected files and version 4 is free.
+-- If version 4 is already in use, choose the next free version and coordinate the filename.
 SELECT h.version,
        CASE WHEN count(*) FILTER (WHERE h.type IN ('BASELINE', 'SQL'))
                > count(*) FILTER (WHERE h.type = 'UNDO') THEN 'APPLIED' ELSE 'UNDONE' END AS status,

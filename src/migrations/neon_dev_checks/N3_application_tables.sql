@@ -9,11 +9,11 @@ WITH app_tables(name) AS (VALUES
     ('app_user'), ('employee'), ('rider'), ('rider_accessibility_need'), ('planner'),
     ('inspector'), ('maintenance_worker'), ('community'), ('demographic'), ('transport_mode'),
     ('postal_area'), ('provider'), ('route'), ('stop'), ('route_serves_stop'),
-    ('community_route_stop'), ('schedule'), ('vehicle'), ('trip'), ('feature_type'),
+    ('community_stop'), ('schedule'), ('vehicle'), ('trip'), ('feature_type'),
     ('vehicle_feature'), ('stop_feature'), ('incident_report'), ('inspection'),
     ('inspection_incident'), ('inspection_note'), ('maintenance_order'), ('inspection_finding'),
     ('planning_proposal'), ('evaluation'), ('evaluation_comment'), ('proposal_community'),
-    ('proposal_route'), ('proposal_route_stop')
+    ('proposal_route'), ('proposal_stop')
 ),
 public_tables AS (
     SELECT c.relname::text AS name,
