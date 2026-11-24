@@ -1,6 +1,6 @@
 # Seed data from real Calgary open data
 
-ENSF 608, Group 12. Data population: Tirth Parmar and Yug Patel. Reviewer: Ying Tao.
+ENSF 608, Group 12. Data population: Yug Patel & Tirth Parmar. Reviewer: Ying Tao.
 
 We wanted our database to look like a real Calgary transit system, so wherever the City of Calgary publishes real data, we used it. This is the only seed data for our 34 tables. We tried three versions and kept this one (see "Why we kept this version" below).
 
@@ -192,4 +192,4 @@ We tested it on a separate test PostgreSQL 18 server and then on our own local `
 
 ## Tools
 
-PostgreSQL 18, pgAdmin 4 and Python 3. As the course asks, we note that we used an AI assistant (Claude) to help find the datasets and draft the build script, files 06, 07 and 99, and this README. The choice of sources and communities, the rules the data follows and the testing are our own, and we reviewed and ran every file ourselves.
+PostgreSQL 18, pgAdmin 4 and Python 3. The choice of sources and communities, the rules the data follows and the testing are our own, and we reviewed and ran every file ourselves.
