@@ -1,47 +1,81 @@
-# Inclusive Transit Planning and Management System
+# Calgary transit data population | ENSF 608 Group 12
 
-ENSF 608 Database Project — Group 12
+## Admin handoff
 
-## Overview
+Run the entire 01_populate.sql on the team's PostgreSQL V004 application schema. Then run 02_verify.sql. On empty tables expect 158 added rows across 34 tables. On populated tables, the script matches existing keys and supplied values, resolves their database IDs for child records, and inserts missing records. The output shows matched, added, and total rows per table. Verification checks every sample record and writes only to temporary tables. A successful rerun reports zero additions.
 
-A proposed database system for city transit planners, inspectors, transit staff, and riders. The system will help identify communities with limited public-transit access, manage transit services and infrastructure, and support proposals for transit improvements.
+If any table would exceed ten total records, an existing key has conflicting data, or multiple records match a key, the transaction fails. Existing application rows are preserved. If the SQL editor leaves a failed transaction open, run ROLLBACK before the next command. To keep the ten-row cap when incompatible rows already exist, use a separate project database with the V004 schema and empty application tables. The script makes no schema migrations.
 
-The project supports UN Sustainable Development Goal target 11.2 through indicator 11.2.1: the proportion of the population with convenient access to public transport by sex, age, and persons with disabilities.
+## Census and disability references
 
-## Planned Features
+Two persistent SQL views make published figures available alongside the original 34 application tables. The admin needs permission to create views in public. A previous version of the seed is supported. The final package reuses its 158 application rows and adds the views. Start with 01_populate.sql, then run 02_verify.sql. The two files are self-contained.
 
-- **Transit planning:** Compare community population characteristics with available service and propose new or improved routes, stops, and transit infrastructure.
-- **Service management:** Manage routes, stops, schedules, trips, vehicles, and service conditions.
-- **Safety and maintenance:** Record inspections, findings, stop features, and maintenance orders.
-- **Rider reporting:** Allow riders to view transit information and submit safety, accessibility, maintenance, or service reports.
-- **Evaluation:** Assess planning proposals and transit-access improvements.
+* itpms_census_2019_sample returns six rows, one per selected community. It contains the published population and gender totals plus five age bands built by summing adjacent source bands. In each row the five age totals sum to the population, as do the three gender totals. The final verification query joins the six 2019 figures to stop locations in the 2026 sample. These years represent different snapshots.
+* itpms_disability_2022_reference returns two overlapping Calgary-wide survey rates. Each rate uses its own age denominator. They should not be added or applied as measured community counts. The existing demographic table uses explicitly fictional counts for demo queries involving age, sex and disability together.
 
-## Database Scope
+Sources: City of Calgary, *2019 Civic Census Results*, “Age Distribution by Community” and “Gender Distribution by Community,” supplied in 2019-censusresultsbook.pdf. https://www.calgary.ca/content/dam/www/ca/city-clerks/documents/election-and-information-services/census2019/2019-censusresultsbook.pdf
 
-The database will manage five main categories of information:
+City of Calgary, *Disability Population Profile 2022*, based on the Canadian Survey on Disability. https://www.calgary.ca/content/dam/www/csps/cns/documents/Disability-Population-Profile-2022.pdf
 
-- Transit network: transport modes, operators, routes, stops, schedules, and trips.
-- Community and population: communities and population groups by characteristics such as age, sex, and differently abled status.
-- Management: service status, route schedules, trips, and route service information.
-- Safety and maintenance: stop features, inspections, inspection findings, rider incident reports, and maintenance orders.
-- Planning and evaluation: proposals for transit improvements and evaluations of completed or proposed changes.
+## What comes from Calgary
 
-## Team Responsibilities
+The supplied CT_GTFS.zip provides the operator name and telephone, both route numbers and full names, ten stop codes/names/coordinates and their source sequence numbers. For Monday November 16, 2026, we applied the calendar and exceptions, selected direction 0 and the most frequent ordered pattern for each route, then took its first five stops. The six trip times below are full-trip scheduled endpoints. Each schedule describes a three-departure window with equal spacing; its frequency is minutes between departures. Other service that day is outside this sample. Stop types and capacity classes are project mappings. Source: https://data.calgary.ca/d/npk7-z3bj
 
-| Roles                         | Team Member(s)                                         | Reviewer(s)                                  |
-| ----------------------------- | ------------------------------------------------------ | -------------------------------------------- |
-| Conceptual database modelling | Fernando Javier Rios Lucia, Tirth Shaileshkumar Parmar | Yug Dipakkumar Patel                         |
-| Logical database modelling    | Yug Dipakkumar Patel, Tirth Shaileshkumar Parmar       | Fernando Javier Rios Lucia                   |
-| Database implementation       | Gautam Patel, Yug Dipakkumar Patel, Ying Tao           | Tirth Shaileshkumar Parmar                   |
-| Data population               | Tirth Shaileshkumar Parmar, Yug Dipakkumar Patel       | Ying Tao                                     |
-| Query development             | Gautam Patel, Ying Tao                                 | Tirth Shaileshkumar Parmar                   |
-| Normalization                 | Gautam Patel, Ying Tao, Yug Dipakkumar Patel           | Fernando Javier Rios Lucia                   |
-| Database testing              | Fernando Javier Rios Lucia, Tirth Shaileshkumar Parmar | Gautam Patel, Yug Dipakkumar Patel, Ying Tao |
-| Documentation                 | All team members                                       | N/A                                          |
-| Project management            | All team members                                       | N/A                                          |
+Community names and boundaries come from City of Calgary Community Districts. Each stop point matched exactly one polygon. Area is in square metres from UTM zone 12N; the community coordinates are representative interior points. The links describe stop locations, not resident walking access. Source: https://services1.arcgis.com/AVP60cs0Q9PEA8rH/ArcGIS/rest/services/Community_Districts/FeatureServer/0
 
-## Project Proposal
+Provider contact email: https://www.calgarytransit.com/news/easier-to-reach-us.html . The provider street field holds its published mailing-address line (PO Box 2100 Station M) and the corresponding postal code: https://ab.211.ca/record/1139746/ . Calgary Open Data attribution: contains information licensed under the Open Government Licence – City of Calgary, https://data.calgary.ca/d/u45n-7awa .
 
-See the [FULL PROJECT PROPOSAL] for the latest updates.
+| Route | GTFS trip ID | Headsign | Scheduled departure | Scheduled arrival | Demo status |
+|---|---|---|---|---|---|
+| 1 | 75675219 | FOREST LAWN | 06:07:00 | 07:30:00 | Completed |
+| 1 | 75675228 | FOREST LAWN | 06:23:00 | 07:48:00 | Scheduled |
+| 1 | 75675237 | FOREST LAWN | 06:39:00 | 08:04:00 | Completed |
+| 201 | 73885953 | TUSCANY | 06:04:00 | 07:06:00 | Completed |
+| 201 | 73885954 | TUSCANY | 06:09:00 | 07:11:00 | Cancelled |
+| 201 | 73885955 | TUSCANY | 06:14:00 | 07:16:00 | In Progress |
 
-[FULL PROJECT PROPOSAL]: https://docs.google.com/document/d/10N4d-Tcx0fW1N8GgefOA9WBjdIdp8dkb/edit#heading=h.g7xvyq91om3k
+## Fictional classroom records and combinations
+
+All people, individual accessibility needs, counts in the application demographic table, vehicles, features and their assignment/condition, incident reports, inspections, repairs, proposals and evaluations are synthetic. Trip statuses, actual times, passengers and fleet assignments are also synthetic. Treat trip outcomes as a staged classroom scenario and the demographic cells as examples, not census totals. No credentials are required for the sample accounts.
+
+Examples include every trip status and early/on-time/late completed trips. Riders have multiple recorded needs or no recorded need; two riders share the Wheelchair value. The sample covers all seven accessibility-need values, all age groups, sex and disability categories, all seven incident categories and all four report statuses. Incidents target stops, trips or routes, including stop-plus-trip and stop-plus-route cases. Findings can have an order or remain unassigned. Orders cover both target types, four priorities and four statuses. Proposals cover all six types, five statuses and three evaluation outcomes, including a draft without evaluation. Coverage is representative; exhaustive cross-products exceed the ten-row limit.
+
+## Expected rows per table
+
+| Table | Rows |
+|---|---:|
+| app_user | 7 |
+| employee | 4 |
+| rider | 3 |
+| rider_accessibility_need | 8 |
+| planner | 2 |
+| inspector | 1 |
+| maintenance_worker | 1 |
+| community | 6 |
+| demographic | 10 |
+| transport_mode | 2 |
+| postal_area | 1 |
+| provider | 1 |
+| route | 2 |
+| stop | 10 |
+| route_serves_stop | 10 |
+| community_stop | 10 |
+| schedule | 2 |
+| vehicle | 4 |
+| trip | 6 |
+| feature_type | 4 |
+| vehicle_feature | 3 |
+| stop_feature | 5 |
+| incident_report | 7 |
+| inspection | 4 |
+| inspection_incident | 3 |
+| inspection_note | 3 |
+| maintenance_order | 4 |
+| inspection_finding | 4 |
+| planning_proposal | 6 |
+| evaluation | 3 |
+| evaluation_comment | 3 |
+| proposal_community | 6 |
+| proposal_route | 7 |
+| proposal_stop | 6 |
+| **Total** | **158** |
