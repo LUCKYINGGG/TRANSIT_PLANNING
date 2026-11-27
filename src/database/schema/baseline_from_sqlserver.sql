@@ -31,9 +31,8 @@ BEGIN
     END IF;
     IF EXISTS (SELECT 1 FROM information_schema.tables
                WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name NOT IN (
-          'spatial_ref_sys',
-          'schema_migrations'
-      	 )   -- Actually, I feel having the history table in a seperate folder is better. Anyway, I leave the Guatam's design untouched, just added my stuff. 
+          'spatial_ref_sys'          
+      	 )   
 	  ) THEN
         RAISE EXCEPTION 'Schema public already contains tables; the baseline needs an empty database.';
     END IF;

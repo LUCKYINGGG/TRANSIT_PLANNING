@@ -42,11 +42,11 @@ END $$;
 INSERT INTO public.transport_mode (mode_id, mode_name, capacity_class)
 OVERRIDING SYSTEM VALUE
 VALUES (1, 'Local Bus', 'Low'),
-       (2, 'Bus Rapid Transit (BRT)', 'High'),
+       (2, 'Bus Rapid Transit (BRT)', 'Low'),
        (3, 'Light Rail Transit (LRT)', 'High'),
        (4, 'Metro/Subway', 'High'),
        (5, 'Commuter Rail', 'High'),
-       (6, 'Ferry', 'Low');
+       (6, 'Ferry', 'High');
 
 INSERT INTO public.postal_area (postal_code, city, province)
 VALUES ('T2P 2M5', 'Calgary', 'AB');
