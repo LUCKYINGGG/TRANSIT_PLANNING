@@ -36,4 +36,4 @@ Everything below was reviewed, run and understood by the member before it was su
 - Used Codex to investigate Ying’s finding about trips over capacity. I reviewed its comparison of the original and updated seed files, which showed that the number of trips over capacity went from 89 to 0.
 - Used Codex to compare the SQL constraint tests with the results recorded in `TestCases.xlsx`. It suggested additional test cases and drafted a SQL query to check vehicle capacity.
 - Used Codex to review how Q01 and Q02 measure access from a community centre and how Q09 reports the population of communities where stops lack key features.
-- 
+
