@@ -113,7 +113,7 @@ Files 02 to 05 come out of our script `src/scripts/build_calgary_seed.py`, so do
 
 ## How to run it on your local database
 
-Build the database as described in [How to build the database](../../../README.md#how-to-build-the-database) in the root README. Step 4 there loads this folder.
+Build the database as described in [How to build the database](../../../README.md#how-to-build-the-database) in the root README. Step 5 there loads this folder.
 
 Some safety rules we built in:
 

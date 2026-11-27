@@ -616,7 +616,7 @@ DECLARE n int;
 BEGIN
     SELECT count(*) INTO n FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
-    IF n <> 35 THEN -- The total DB tables is 34, the extra one is . 
+    IF n <> 35 THEN -- The total DB tables is 35 tables, 34 comes from project design and the extra one is spatial_ref_sys, it was created because using GIS. 
         RAISE EXCEPTION 'Post-check failed: expected 34 tables in public, found %.', n;
     END IF;
 END $$;

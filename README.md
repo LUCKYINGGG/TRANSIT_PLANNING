@@ -70,7 +70,7 @@ The team's shared database runs on [Neon](https://neon.tech), a hosted PostgreSQ
 
 - **Database:** `neondb`.
 - **Branches:** the team works only on the `dev` branch; production is not touched.
-- **Current state:** The database is at version 6 (V006), and the seed data is loaded. PostGIS is enabled.
+- **Current state:** The database is at version 7 (V007), and the seed data is loaded. PostGIS is enabled.
 - **Access:** One team member, the database owner, configured the Neon database (created the roles, set the passwords and shared the connection details) and invited the other members. With those details, each member connects from their own computer, for example in pgAdmin. Connection details are never committed to this repository.
 - **Before changing anything:** run the read-only checks in [`neon_dev_checks/`](src/database/migrations/neon_dev_checks/README.md) and confirm that the pgAdmin connection is the `dev` branch.
 - **Changes:** only through migration files, after they have worked on a local database and the team has agreed. See the [migrations README](src/database/migrations/README.md).

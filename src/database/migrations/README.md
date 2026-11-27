@@ -46,7 +46,8 @@ A data migration is not the same as loading sample data. The sample data (the se
 | `V004__correct_names_and_nullability.sql` | Version 4. Corrects reviewed table and column names, and makes required columns NOT NULL. |
 | `V005__worker_optional_proposal_description_required.sql` | Version 5. A maintenance order may have no worker while it is Open or Cancelled; proposal description and inspection overall condition become required. |
 | `V006__correct_transport_mode_capacity_class.sql` | Version 6. Data migration: sets `transport_mode.capacity_class` to Low for BRT and High for Ferry (SDG 11.2.1 and the logical model). |
-| `U002__...` to `U006__...` | The undo file of each version, with the same name |
+| `V007__add_derived_attribute_views.sql` | Version 7. Adds seven views, one per entity, that calculate the derived attributes of the logical model when they are read (population, access threshold, accessibility, origin, walking distance, population coverage). |
+| `U002__...` to `U007__...` | The undo file of each version, with the same name |
 | `neon_dev_checks/` | Read-only checks for the shared Neon database, with their own README |
 
 ## Working with the shared Neon database
