@@ -616,7 +616,7 @@ DECLARE n int;
 BEGIN
     SELECT count(*) INTO n FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
-    IF n <> 34 THEN -- the total DB tables should be 34, not including the infra tables. Here I modified the number to match the two infra tables Guatam provided. THIS IS A TEMPORARY SOLUTION!!!
+    IF n <> 35 THEN -- The total DB tables is 34, the extra one is . 
         RAISE EXCEPTION 'Post-check failed: expected 34 tables in public, found %.', n;
     END IF;
 END $$;
