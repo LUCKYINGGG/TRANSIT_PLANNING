@@ -2,7 +2,7 @@
 -- What percentage of the population has convenient access, by age group, sex and
 -- disability status?
 -- Tables: demographic, community, stop, route_serves_stop, route, transport_mode
--- Needs V006 (PostGIS location columns).
+-- Needs PostGIS (no extra columns: the points are built from latitude and longitude).
 --
 -- A community has access if at least one active stop is within its radius of the
 -- community centre (same rule as Q01). We only have one point per community, so the
@@ -12,7 +12,7 @@
 
 WITH active_stop AS (
     SELECT s.stop_id,
-           s.location,
+           ST_SetSRID(ST_MakePoint(s.longitude, s.latitude), 4326)::geography AS location,
            CASE WHEN bool_or(m.capacity_class = 'High') THEN 1000 ELSE 500 END AS access_radius_m
     FROM public.stop s
     JOIN public.route_serves_stop rs ON rs.stop_id = s.stop_id
@@ -24,7 +24,7 @@ community_access AS (
     SELECT c.community_id,
            EXISTS (SELECT 1
                    FROM active_stop a
-                   WHERE ST_DWithin(a.location, c.location, a.access_radius_m)) AS has_access
+                   WHERE ST_DWithin(a.location, ST_SetSRID(ST_MakePoint(c.longitude, c.latitude), 4326)::geography, a.access_radius_m)) AS has_access
     FROM public.community c
 )
 SELECT CASE WHEN GROUPING(d.age_group) = 0         THEN 'Age group'
