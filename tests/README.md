@@ -4,7 +4,7 @@ ENSF 608, Group 12. Constraint tests: Javier Rios and Tirth Parmar
 
 ## Files
 
-- `ITPMS_constraint_tests.sql`: 146 tests, one block per test.
+- `ITPMS_constraint_tests.sql`: 147 tests, one block per test.
 - `TestCases.xlsx`: each test with its input, expected result, actual result and pass/fail.
 
 ## What is tested

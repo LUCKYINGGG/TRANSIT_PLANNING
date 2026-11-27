@@ -152,7 +152,7 @@ VALUES (9001, 'TEST-E9001'),
 ROLLBACK;
 SELECT count(*) FROM employee;
 
--- employee02: Duplicate primary key
+-- employee02: Duplicate primary key with a different employee number
 BEGIN;
 
 -- setup
@@ -171,7 +171,7 @@ VALUES (9001, 'TEST-E9001'),
 
 -- test
 INSERT INTO employee (user_id, employee_number)
-VALUES (9001, 'TEST-E9001');
+VALUES (9001, 'TEST-E9099');
 
 ROLLBACK;
 SELECT count(*) FROM employee;
@@ -2791,6 +2791,26 @@ VALUES (9001, 'TEST-V9001', 2020, 'Diesel', 'In Service', 'Standard Bus', 40, 30
 INSERT INTO maintenance_order (order_id, order_date, description, priority, order_status, date_completed, stop_id, vehicle_id, maintenance_worker_id)
 OVERRIDING SYSTEM VALUE
 VALUES (9101, '2026-11-03 12:00', 'Test: repair ramp', 'High', 'Open', NULL, 9001, 9001, 9003);
+
+ROLLBACK;
+SELECT count(*) FROM maintenance_order;
+
+-- maintenanceorder07: Order with neither a stop nor a vehicle
+BEGIN;
+
+-- setup
+INSERT INTO app_user (user_id, first_name, last_name, email, phone, password_hash)
+OVERRIDING SYSTEM VALUE
+VALUES (9003, 'Test', 'Worker', 'test9003@itpms.test', NULL, 'x');
+INSERT INTO employee (user_id, employee_number)
+VALUES (9003, 'TEST-E9003');
+INSERT INTO maintenance_worker (user_id, job_title)
+VALUES (9003, 'Test Technician');
+
+-- test
+INSERT INTO maintenance_order (order_id, order_date, description, priority, order_status, date_completed, stop_id, vehicle_id, maintenance_worker_id)
+OVERRIDING SYSTEM VALUE
+VALUES (9101, '2026-11-03 12:00', 'Test: repair ramp', 'High', 'Open', NULL, NULL, NULL, 9003);
 
 ROLLBACK;
 SELECT count(*) FROM maintenance_order;
