@@ -1,7 +1,5 @@
 # Queries
 
-ENSF 608, Group 12. Query development: Gautam Patel and Ying Tao. Reviewed by Tirth Parmar.
-
 This folder has one SQL file per question from our query plan. Each file starts with a short comment that says what the question is and which tables it uses. All the Q files only read data, so they are safe to run on Neon too.
 
 ## How to run

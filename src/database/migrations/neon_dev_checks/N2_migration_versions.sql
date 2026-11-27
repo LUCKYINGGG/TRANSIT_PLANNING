@@ -1,8 +1,8 @@
 -- Neon dev check N2: which migration versions are applied?
 -- Safe  : READ-ONLY. One SELECT. It changes nothing.
 -- Needs : meta.schema_history (check N1 says if it exists). Works before and after version 2.
--- Before V004, confirm versions 2 and 3 are the expected files and version 4 is free.
--- If version 4 is already in use, choose the next free version and coordinate the filename.
+-- Expect: one row per version, with status APPLIED or UNDONE.
+--         A new migration must use the highest APPLIED version + 1.
 SELECT h.version,
        CASE WHEN count(*) FILTER (WHERE h.type IN ('BASELINE', 'SQL'))
                > count(*) FILTER (WHERE h.type = 'UNDO') THEN 'APPLIED' ELSE 'UNDONE' END AS status,
