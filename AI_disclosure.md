@@ -20,7 +20,7 @@ Everything below was reviewed, run and understood by the member before it was su
 
 ## Yug Dipakkumar Patel
 
-**Tools: ** Claude (Anthropic) OPUS 5.5, ChatGPT 6.2
+**Tools:** Claude (Anthropic) OPUS 5.5, ChatGPT 6.2
 
 - Mainly for brainstorming, discussing ideas, and understanding different ways to approach project tasks.
 - To understand PostgreSQL, Neon, PostGIS, and how database migrations work.
@@ -35,7 +35,7 @@ Everything below was reviewed, run and understood by the member before it was su
 
 ## Ying Tao
 
-**Tools: ** ChatGPT 6.2, Claude (Anthropic) OPUS 5.5
+**Tools:** ChatGPT 6.2, Claude (Anthropic) OPUS 5.5
 
 - Mainly to discuss some issues or topics not clear enough for me
 - Brainstorming when I needed to implement or modify existing items in the project
