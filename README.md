@@ -4,8 +4,9 @@ ENSF 608 Database Project — Group 12
 
 ## Overview
 
-The proposed system is an Inclusive Transit Planning and Management System for city transit planners, inspectors, transit staff, and riders. Planners use the system to identify communities with limited public-transit access, compare community population characteristics with available service, and create proposals for new or improved routes, stops, and transit infrastructure. Transit staff and inspectors manage routes, stops, schedules, vehicles, inspections, maintenance activities, and service conditions. Riders are be able to view transit information and submit safety, accessibility, maintenance, or service reports.
-The system operationalizes target 11.2 through indicator 11.2.1: the proportion of the population with convenient access to public transport by sex, age, and persons with disabilities. The UN Extended Report 2026 shows that access rose only from 51.5% to 60.4% between 2020 and 2025, and that low-capacity modes provide 78% of it.
+The Inclusive Transit Planning and Management System was designed for city transit planners, inspectors, transit staff, and riders. Planners used the system to identify communities with limited public-transit access, compare community population characteristics with available service, and create proposals for new or improved routes, stops, and transit infrastructure. Transit staff and inspectors managed routes, stops, schedules, vehicles, inspections, maintenance activities, and service conditions. Riders were able to view transit information and submit safety, accessibility, maintenance, or service reports.
+
+The system operationalized target 11.2 through indicator 11.2.1: the proportion of the population with convenient access to public transport by sex, age, and persons with disabilities. The UN Extended Report 2026 showed that access rose only from 51.5% to 60.4% between 2020 and 2025, and that low-capacity modes provided 78% of it.
 
 ## Planned Features
 
@@ -17,10 +18,10 @@ The system operationalizes target 11.2 through indicator 11.2.1: the proportion 
 
 ## Database Scope
 
-The database will manage five main categories of information:
+The database was designed to manage five main categories of information:
 
 - Transit network: transport modes, operators, routes, stops, schedules, and trips.
-- Community and population: communities and population groups by characteristics such as age, sex, and differently abled status.
+- Community and population: communities and population groups by characteristics such as age, sex, and disability status.
 - Management: service status, route schedules, trips, and route service information.
 - Safety and maintenance: stop features, inspections, inspection findings, rider incident reports, and maintenance orders.
 - Planning and evaluation: proposals for transit improvements and evaluations of completed or proposed changes.
@@ -41,27 +42,38 @@ The database will manage five main categories of information:
 
 ## Repository structure
 
-| Folder                     | Contents                                                                            |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `docs/`                    | Proposal, ER diagram, logical model, normalization report, final presentation       |
-| `src/database/schema/`     | Create the database and the baseline schema (34 tables, version 1)                  |
-| `src/database/migrations/` | Numbered changes after the baseline with their undo files                           |
-| `src/database/seed/`       | Seed data from Calgary and business rules checks                                    |
-| `src/database/queries/`    | Queries Q01–Q18, the INSERT/UPDATE/DELETE demo, and the document with their outputs |
-| `src/scripts/`             | build_calgary_seed.py                                                               |
-| `data/calgary_open_data/`  | Data used by the seed script                                                        |
-| `tests/`                   | Constraint tests and their results                                                  |
+| Folder                                                          | Contents                                                                            |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `docs/`                                                         | Proposal, ER diagram, logical model, normalization report, final presentation       |
+| [`src/database/schema/`](src/database/schema/README.md)         | Create the database and the baseline schema (34 tables, version 1)                  |
+| [`src/database/migrations/`](src/database/migrations/README.md) | Numbered changes after the baseline with their undo files                           |
+| [`src/database/seed/`](src/database/seed/README.md)             | Seed data from Calgary and business rules checks                                    |
+| [`src/database/queries/`](src/database/queries/README.md)       | Queries Q01–Q18, the INSERT/UPDATE/DELETE demo, and the document with their outputs |
+| `src/scripts/`                                                  | build_calgary_seed.py                                                               |
+| `data/calgary_open_data/`                                       | Data used by the seed script                                                        |
+| [`tests/`](tests/README.md)                                     | Constraint tests and their results                                                  |
 
 ## How to build the database
 
 Requirements: PostgreSQL 18, the PostGIS extension and pgAdmin 4.
 
-1. Create an empty database named `neondb` (`schema/00_create_database.sql`, or in pgAdmin). The scripts check this name.
-2. Run `schema/baseline_from_sqlserver.sql` (version 1).
-3. Run `migrations/V002` to the last version in number order.
-4. Run `seed/01_...` to `seed/07_...` in order, then `seed/99_check_seed.sql`. Every row must say `ok = true`.
+1. Create an empty database named `neondb` (`src/database/schema/00_create_database.sql`, or in pgAdmin). The scripts check this name.
+2. Run `src/database/schema/baseline_from_sqlserver.sql` (version 1).
+3. Run `src/database/migrations/V002` to the last version in number order.
+4. Run `src/database/seed/01_...` to `07_...` in order, then `99_check_seed.sql`. It returns three results; in the second one (the rules), every row must say `ok = true`. pgAdmin shows only the last result of a file, so select that query on its own and run it to see the rules.
 5. Enable PostGIS (needed by Q01 and Q02 only) `CREATE EXTENSION IF NOT EXISTS postgis;`.
-6. Run any file in `queries/`.
+6. Run any file in `src/database/queries/`.
+
+## Shared cloud database (Neon)
+
+The team's shared database runs on [Neon](https://neon.tech), a hosted PostgreSQL service. It is built the same way as a local database (same baseline, migrations and seed), so everyone works against the same data.
+
+- **Database:** `neondb`.
+- **Branches:** the team works only on the `dev` branch; production is not touched.
+- **Current state:** The database is at version 6 (V006), and the seed data is loaded. PostGIS is enabled.
+- **Access:** One team member, the database owner, configured the Neon database (created the roles, set the passwords and shared the connection details) and invited the other members. With those details, each member connects from their own computer, for example in pgAdmin. Connection details are never committed to this repository.
+- **Before changing anything:** run the read-only checks in [`neon_dev_checks/`](src/database/migrations/neon_dev_checks/README.md) and confirm that the pgAdmin connection is the `dev` branch.
+- **Changes:** only through migration files, after they have worked on a local database and the team has agreed. See the [migrations README](src/database/migrations/README.md).
 
 ## Known limitations
 
