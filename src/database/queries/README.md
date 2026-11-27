@@ -5,10 +5,9 @@ ENSF 608, Group 12. Query development: Gautam Patel and Ying Tao. Reviewed by Ti
 This folder has one SQL file per question from our query plan. Each file starts with a short comment that says what the question is and which tables it uses. All the Q files only read data, so they are safe to run on Neon too.
 
 ## How to run
-
-1. Build the database first: the baseline, migrations `V002` to `V006`, then seed files `01` to `07`.
-2. Q01 and Q02 need `V006` (PostGIS). The other files work without it.
-3. Open a file in pgAdmin, make sure nothing is selected, and press F5.
+1. Build the database first (see the main README).
+1. Q01 and Q02 need the PostGIS extension (see the main README). The other files work without it.
+1. Open a file in pgAdmin, make sure nothing is selected, and press F5.
 
 ## Files
 
