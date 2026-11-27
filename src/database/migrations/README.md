@@ -1,248 +1,201 @@
 # Migrations
 
-Written by Yug Patel, Group 12. Last updated 2026-11-13.
+## Overview
 
-This folder is how we build the ITPMS database and how we change it afterwards.
+This folder holds every change made to the ITPMS database after the baseline (the initial 34 tables). Each change is a numbered SQL file that records itself in a log table when it runs. This gives the team two things:
 
-We are doing this so everyone in the team can check who changed what in the database and when. Also anyone can build the same database again just by running the files from this repo.
+- **Traceability:** for every change, the database records who applied it, when, what it changed and which objects it touched.
+- **Reproducibility:** any copy of the database can be brought to the same state by running the same files in the same order.
+
+To build a database from scratch, see [How to build the database](../../../README.md#how-to-build-the-database) in the root README.
 
 ## What a migration is
 
-When I started this task I did not know what a migration was, so I am writing it down the way I understood it.
+A database keeps changing after its tables are first created: a column is renamed, a rule is added, a wrong value in a lookup table is corrected. If each team member makes such changes by hand, three problems follow:
 
-A database is not finished after the tables are created. Later we will need a new column, a new view or a changed rule. If each of us makes those changes by hand in pgAdmin, three problems come up:
+- nobody can tell who changed what, or when
+- the team's databases (local copies and the shared Neon database) drift apart
+- the database cannot be rebuilt from scratch, because the changes exist only in the databases, not in files
 
-- nobody knows who changed what, or when
-- my local database and the Neon database slowly become different
-- we cannot build the same database again from zero, because the changes are not written down anywhere
+A **migration** is a small, numbered SQL file that makes one change and is kept in the repository. Running the files in number order always produces the same database. Migrations work much like Git commits:
 
-A **migration** solves this. It is a small numbered SQL file that makes exactly one change to the structure of the database. Think of it like Git commits, but for the database:
+| Git | Database |
+|---|---|
+| the first commit | the baseline: the 34 tables (version 1) |
+| each later commit | one migration file (`V002`, `V003`, ...) |
+| `git log` | the log table `meta.schema_history` |
+| `git revert` | an undo file (`U002`, `U003`, ...) |
 
-| Git                | Our database                             |
-| ------------------ | ---------------------------------------- |
-| first commit       | the baseline: the 34 tables (version 1)  |
-| every later commit | one migration file (`V002`, `V003`, ...) |
-| `git log`          | the table `meta.schema_history`          |
-| `git revert`       | the undo file (`U002`, `U003`, ...)      |
+There are two kinds of migration:
 
-So the structure of the database at any time is the baseline plus all migration files, run in number order. The log table tells us which of them were run in a database, by whom and when.
+| Kind | What it changes | Example in this folder |
+|---|---|---|
+| **Schema migration** | the structure: tables, columns, views, constraints | `V004` renames tables and columns and makes columns NOT NULL |
+| **Data migration** | the rows of a table, when every copy of the database needs the same correction | `V006` corrects two rows of the lookup table `transport_mode` |
 
-One thing confused me at first. This is a **schema** migration: it changes the structure (tables, columns, views, rules). It does not move or load data. Filling the tables with rows is data population, which is a separate task.
+A data migration is not the same as loading sample data. The sample data (the seed, in `src/database/seed`) is loaded once into an empty database. A data migration corrects data that already exists, and it is logged like any other migration.
 
-What I did for this task, in short:
+## Folder contents
 
-1. Split the baseline into one file per table, each with an undo file (`baseline/`).
-2. Wrote version 2, which makes every later migration record itself in the log: who, when, what and where.
-3. Wrote version 3, the view `v_trip_delay`, as the first real migration that uses it.
-4. Made a template so the next migration is a copy and three edits.
-5. Wrote tests that build everything on a temporary local server and check it.
+| File or folder | Purpose |
+|---|---|
+| `TEMPLATE.sql` | Starting point for a new migration |
+| `TEMPLATE_UNDO.sql` | Starting point for its undo file |
+| `V002__add_migration_helpers.sql` | Version 2. Adds the helper functions that make every later migration record itself in the log. |
+| `V003__add_trip_delay_view.sql` | Version 3. Adds the view `v_trip_delay` (the delay of a trip in minutes). |
+| `V004__correct_names_and_nullability.sql` | Version 4. Corrects reviewed table and column names, and makes required columns NOT NULL. |
+| `V005__worker_optional_proposal_description_required.sql` | Version 5. A maintenance order may have no worker while it is Open or Cancelled; proposal description and inspection overall condition become required. |
+| `V006__correct_transport_mode_capacity_class.sql` | Version 6. Data migration: sets `transport_mode.capacity_class` to Low for BRT and High for Ferry (SDG 11.2.1 and the logical model). |
+| `U002__...` to `U006__...` | The undo file of each version, with the same name |
+| `neon_dev_checks/` | Read-only checks for the shared Neon database, with their own README |
 
-Everything here is plain PostgreSQL (SQL and PL/pgSQL) and is run from pgAdmin 4. We don't use JavaScript, Node.js or Sequelize. We only keep the same simple idea those tools have:
+## Working with the shared Neon database
 
-- a **forward** file applies a change
-- an **undo** file reverses it
-- a **log table** remembers what was run
+The Neon database already contains the baseline and the migrations applied so far.
 
-## What is in this folder
+- Do not create a database there and do not run the baseline there.
+- Before changing anything, run the read-only checks in `neon_dev_checks/`: they show the connected user, the applied versions, whether the 34 tables exist and whether PostGIS is installed. Each check is a single `SELECT` and changes nothing.
+- Run a migration on Neon only after it has worked on a local database and the team has agreed.
 
-| File or folder                                            | What it is for                                                                                                                  |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `README.md`                                               | this file                                                                                                                       |
-| `TEMPLATE.sql`                                            | copy this to start a new migration                                                                                              |
-| `TEMPLATE_UNDO.sql`                                       | copy this to write its undo file                                                                                                |
-| `V002__add_migration_helpers.sql`                         | version 2. Makes the log fill itself in (explained below).                                                                      |
-| `U002__add_migration_helpers.sql`                         | the undo of version 2                                                                                                           |
-| `V003__add_trip_delay_view.sql`                           | version 3. Adds the view `v_trip_delay` (delay of a trip in minutes).                                                           |
-| `U003__add_trip_delay_view.sql`                           | the undo of version 3                                                                                                           |
-| `V004__correct_names_and_nullability.sql`                 | version 4. Corrects reviewed table/column names and nullability.                                                                |
-| `U004__correct_names_and_nullability.sql`                 | the undo of version 4                                                                                                           |
-| `V005__worker_optional_proposal_description_required.sql` | version 5. Worker optional while an order is Open or Cancelled; proposal description and inspection overall_condition required. |
-| `U005__worker_optional_proposal_description_required.sql` | the undo of version 5                                                                                                           |
-| `V006__correct_transport_mode_capacity_class.sql`         | version 6. Data migration: sets `transport_mode.capacity_class` to BRT = Low and Ferry = High (SDG 11.2.1, logical model).      |
-| `U006__correct_transport_mode_capacity_class.sql`         | the undo of version 6 (puts back BRT = High, Ferry = Low)                                                                       |
-| `baseline/`                                               | version 1 (the 34 tables), one file per table, with an undo file for each. It has its own README.                               |
-| `examples/`                                               | one worked example made from the template, with its undo. For practice on a local database only.                                |
-| `history_queries/`                                        | five read-only queries to look at the log                                                                                       |
-| `neon_dev_checks/`                                        | four read-only checks for the real Neon `dev` database, with their own README                                                   |
+## Adding a migration
 
-## Three situations, and what to do in each
+1. Find the next version number on the shared database:
 
-**A. A fresh local test database**
+```sql
+   SELECT coalesce(max(version), 0) + 1 AS next_version
+   FROM (SELECT DISTINCT version FROM meta.schema_history) v
+   WHERE meta.migration_in_force(version);
+```
 
-1. Create an empty database called `neondb` on your own PostgreSQL 18, in pgAdmin: right-click Databases > Create > Database. The name must be `neondb` because the scripts check it. Don't use `schema/00_create_database.sql` for this yet: it creates a database with another name (a fix is proposed to Ying, see `reports/proposed_fixes_for_ying.md`).
-2. Build version 1 in one of two ways, not both:
-   - quick: run `schema/baseline_from_sqlserver.sql`
-   - step by step: run `baseline/B000`, then `B001` to `B034` in order, then `B999`
-3. Run the `V` files from this folder in number order: `V002`, `V003`, `V004`, and later migrations in order.
+2. Tell the team which number you are taking.
+3. Copy `TEMPLATE.sql` and name it `V###__short_name.sql` (see [File naming](#file-naming)).
+4. Enter the version number and file name in the two helper calls, write the change, and fill in the description and the affected objects.
+5. Copy `TEMPLATE_UNDO.sql` to `U###__short_name.sql` and write the opposite change.
+6. Run the `V` file on a local database. Its log row must appear at the top of the result.
+7. Push both files to GitHub and ask a teammate to review them.
+8. When the team agrees, run the `V` file once on Neon and check the log again.
 
-**B. The existing Neon `dev` database**
+## Running a migration safely
 
-The 34 tables are already there. Don't create a database, don't run the baseline and don't run anything from `baseline/`. Only look. The folder `neon_dev_checks/` has the exact files and the order to run them in: who am I connected as, which versions are applied, are the 34 tables there, is PostGIS installed.
+Always run the **whole** file:
 
-Every one of those files is a single SELECT. Production is not touched at all.
+1. Click once in the editor so that no text is selected.
+2. Use **Execute script** (F5). Do not use **Execute query at cursor**: it runs only the statement under the cursor.
+3. Check the result: the newest log rows are shown, and the new row must be on top. If it is not, the migration was not saved.
 
-**C. A future change to the database**
+If only part of a file runs, the helpers protect the database in most cases:
 
-Make a new numbered `V` file from `TEMPLATE.sql`, test it locally, push it to GitHub, and then run it once on Neon `dev` when the team agreed. The log row is written by the file itself. The steps are below.
+| What is executed | Result |
+|---|---|
+| The whole file | The change and its log row are saved together. |
+| A part with `start_migration` but without `finish_migration` | The COMMIT is refused ("was started but not finished"). Nothing is saved. |
+| A part with `finish_migration` but without `start_migration` | Refused ("was not called in this transaction"). Nothing is saved. |
+| From `BEGIN` to somewhere before `COMMIT` | Nothing is saved yet and the transaction stays open. Run `ROLLBACK;`, then run the whole file. |
+| Only the change itself, without any helper call | **The change is applied but not recorded.** This is a manual change. |
 
-## How the log fills itself in
+The last case cannot be detected by the helpers, because they never run. See [Rules and limitations](#rules-and-limitations).
 
-Every migration file after the baseline has this shape:
+## How migrations are recorded
+
+Every migration file has this shape:
 
 ```sql
 BEGIN;
-SELECT meta.start_migration(4, 'V004__short_name.sql');
+SELECT meta.start_migration(###, 'V###__short_name.sql');
 
 -- the change
 
-SELECT meta.finish_migration(4, 'V004__short_name.sql',
+SELECT meta.finish_migration(###, 'V###__short_name.sql',
        'What this migration changes',
        'public.table_name');
 COMMIT;
 ```
 
-You run the whole file in pgAdmin and that is all. You do not write an INSERT into the log.
+No migration writes its own `INSERT` into the log; the helper functions do it.
 
-`meta.start_migration` runs before the change. It stops the file if:
+**`meta.start_migration`** runs before the change. It stops the file if:
 
-- this version was already applied (so nothing runs twice),
-- an earlier version is missing (migrations run in order),
-- the file name does not look like `V004__name.sql` or its number is not the version.
+- the version is already applied, so nothing runs twice
+- an earlier version is missing, so migrations run in order
+- the file name does not follow the naming rule, or its number does not match the version
 
-It also takes a lock, so if two of us run a migration at the same moment, the second one waits for the first.
+It also takes a lock, so when two people run a migration at the same time, the second waits for the first. It leaves a marker row in `meta.migration_in_progress`.
 
-`meta.finish_migration` runs after the change and writes one row to `meta.schema_history`:
+**`meta.finish_migration`** runs after the change. It removes the marker and writes one row to `meta.schema_history`:
 
-| Question        | Where it comes from                                                    |
-| --------------- | ---------------------------------------------------------------------- |
-| WHO ran it      | `session_user`, the login you are connected with. Nobody types a name. |
-| WHEN            | the database clock, filled in by the column default                    |
-| WHAT changed    | the description in the file                                            |
-| WHERE           | the affected objects in the file, for example `public.trip`            |
-| WHICH migration | the version number and the file name                                   |
+| Question | Source |
+|---|---|
+| Who ran it | `session_user`, the login of the connection |
+| When | the database clock |
+| What changed | the description in the file |
+| Where | the affected objects in the file, for example `public.trip` |
+| Which migration | the version number and the file name |
 
-The change and the log row are in the same transaction. So either both are saved at `COMMIT`, or, if anything fails, neither is. A failed migration leaves no row.
+The change and its log row are in the same transaction: either both are saved at `COMMIT`, or neither is. At `COMMIT` the database also checks that the marker was removed; if it was not, the whole transaction is undone. A failed migration therefore leaves no log row.
 
-**Putting a file on GitHub does not run it.** A row appears in the log only when someone runs the whole file against that database.
+`session_user` is used instead of `current_user` because `current_user` changes after `SET ROLE`, while `session_user` always shows the login that connected.
 
-## Run the whole file, with nothing selected
+**Pushing a file to GitHub does not run it.** A log row appears only when someone runs the file against a database.
 
-In pgAdmin, if some text is selected when you press run, only the selected text is executed. With a migration that is dangerous, so there are two protections and one limit.
+### Columns of `meta.schema_history`
 
-| What gets executed                                           | What happens                                                                                                 |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| The whole file                                               | The change and its log row are saved together.                                                               |
-| A part with `start_migration` but without `finish_migration` | The database refuses the COMMIT with "was started but not finished". The change is undone. Nothing is saved. |
-| A part with `finish_migration` but without `start_migration` | Refused with "was not called in this transaction". Nothing is saved.                                         |
-| From `BEGIN` to somewhere before `COMMIT`                    | Nothing is saved yet and the transaction stays open. Run `ROLLBACK;` and start again with the whole file.    |
-| Only the change itself, with no helper call at all           | **The change is applied and NOT recorded.** This is a manual change.                                         |
+| Column | Filled by | Content |
+|---|---|---|
+| `installed_rank` | automatic | running number |
+| `version` | the file | version number |
+| `description` | the file | what changed |
+| `type` | the file | `BASELINE`, `SQL` or `UNDO` |
+| `script` | the file | file name |
+| `notes` | the file | optional remark |
+| `affected_objects` | the file | objects created or changed (empty for the baseline row) |
+| `installed_by` | automatic | login that ran the file |
+| `installed_on` | automatic | date and time, in the session's time zone (no time zone stored) |
+| `execution_time_ms` | automatic | duration |
+| `success` | automatic | always `true`; a failed file is rolled back and leaves no row |
 
-How the second row works: `start_migration` leaves a marker row in a small table, `meta.migration_in_progress`, and `finish_migration` takes it out. At COMMIT the database checks that the marker is gone. If it is still there, the COMMIT fails, and a failed COMMIT undoes everything in the transaction.
+The baseline is a single version and has one row (version 1).
 
-The last row is the limit. If someone copies one `ALTER TABLE` out of a file and runs just that, the helpers never run, so they cannot notice. No migration system can stop that. It is the same as changing the table by hand, and catching it is the job of the auditing we plan for a later phase.
-
-So when you run a migration:
-
-1. Click once in the editor so that no text is highlighted.
-2. Press the play button (F5).
-3. Look at the result. The newest log rows are shown, and your row must be on top. If it is not there, the migration was not saved.
-
-I use `session_user` and not `current_user` because `current_user` changes if someone does `SET ROLE` to borrow the rights of another role. `session_user` stays the login of the person.
-
-## File names
-
-Format: a letter, a 3 digit version number, **two** underscores, then a short name in small letters.
-
-- `V004__add_route_number_unique.sql` - forward file of version 4
-- `U004__add_route_number_unique.sql` - its undo file, same number and same name
-- `B001__create_app_user.sql` and `UB001__create_app_user.sql` - the baseline files in `baseline/`. They use other letters so their numbers are never mixed up with a version number.
-
-The name written inside the file must be the file's own name. `start_migration` checks the pattern and the number, and `tests/baseline_migrations/check_migration_files.sh` checks all files on disk.
-
-No migration file writes its own INSERT into the log. My first version of the trip delay view did (it was version 2 then). It had never been run on Neon or pushed to GitHub, so I put the helpers first as version 2 and rewrote the view as version 3 with the helpers, like every later migration.
-
-## Steps to add a migration
-
-1. Check the next free version number on Neon:
-
-   ```sql
-   SELECT max(version) + 1 AS next_version FROM meta.schema_history;
-   ```
-
-2. Message the group that you are taking that number.
-3. Copy `TEMPLATE.sql` and rename it, for example `V004__add_route_number_unique.sql`.
-4. Put your number and file name in the two helper calls, write your change, and fill in the description and the affected objects.
-5. Copy `TEMPLATE_UNDO.sql` the same way and write the opposite change.
-6. Run the `V` file on your local database. The last thing you see is the newest rows of the log, with your row on top.
-7. Run `bash tests/baseline_migrations/check_migration_files.sh` to check the names.
-8. Push the files to GitHub and let a teammate read them.
-9. When the team agreed, run the same `V` file one time on Neon `dev` and check the log again.
-
-`examples/V004__example_add_trip_cancellation_reason.sql` is a finished example of steps 3 to 5.
-
-## Undo files
-
-- In the undo file, `start_migration(..., 'UNDO')` stops the file if the version is not applied, or if a later version is still applied. So undo goes in reverse order.
-- `finish_migration(..., 'UNDO')` writes a row of type `UNDO`. The old rows stay. The log is never edited.
-- An undo usually deletes something. Write at the top of the file what is lost. If it would delete data, add a check that stops it, like the example does.
-- Don't write `CASCADE` just to get rid of an error. The error is telling you that something else still needs that object.
-- Never run an undo file on Neon unless the team agreed.
-- The baseline (version 1) cannot be undone with a `U` file.
-
-What an undo can and cannot bring back:
-
-| Change                            | Undo            | What is lost                            |
-| --------------------------------- | --------------- | --------------------------------------- |
-| view, function, index, constraint | drop it         | nothing, it can be created again        |
-| new column                        | drop the column | the values stored in that column        |
-| new table                         | drop the table  | the rows of that table                  |
-| changed or deleted data           | no safe undo    | needs a backup or a Neon branch restore |
-
-## What is recorded in meta.schema_history
-
-| Column              | Who fills it | What it holds                                                                       |
-| ------------------- | ------------ | ----------------------------------------------------------------------------------- |
-| `installed_rank`    | automatic    | running number                                                                      |
-| `version`           | the file     | version number                                                                      |
-| `description`       | the file     | what changed                                                                        |
-| `type`              | the file     | `BASELINE`, `SQL` or `UNDO`                                                         |
-| `script`            | the file     | file name                                                                           |
-| `notes`             | the file     | extra remark, can be empty                                                          |
-| `affected_objects`  | the file     | objects that were created or changed (new in version 2, empty for the baseline row) |
-| `installed_by`      | automatic    | login that ran the file                                                             |
-| `installed_on`      | automatic    | date and time it ran                                                                |
-| `execution_time_ms` | automatic    | how long it took                                                                    |
-| `success`           | automatic    | always `true`. A failed file is rolled back, so it has no row.                      |
-
-The baseline is one version, so it has one row (version 1), no matter if it was built from the single file or from the 34 files.
-
-`installed_on` has no time zone. It is the time in the time zone of the database session. Something for us to decide later is whether we want a column with a time zone.
-
-## Looking at the history
-
-The files in `history_queries/` only read, so anyone with read access can run them, also on Neon.
-
-| File                          | Shows                                                                            |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `A_all_migrations.sql`        | every row, oldest first                                                          |
-| `B_latest_migrations.sql`     | the 10 newest applied migrations, newest first                                   |
-| `C_migrations_by_user.sql`    | what one login has run (change the name in the file)                             |
-| `D_migration_by_version.sql`  | if one version is applied, undone or not applied (change the number in the file) |
-| `E_files_the_log_expects.sql` | which files the log says should be in this folder                                |
-
-After version 2 there is also a view:
+### Viewing the history
 
 ```sql
-SELECT version_label, executed_by, executed_at, description, filename, affected_objects
+SELECT version_label, type, executed_by, executed_at, description, filename, version_in_force
 FROM meta.v_migration_history
 ORDER BY installed_rank DESC;
 ```
 
-A `V` file that is in this folder but not in the result of query E was written but not applied to that database yet.
+`version_in_force` is `true` when a version has been applied more often than it has been undone.
+
+## Undo files
+
+- An undo file reverses its `V` file. `start_migration(..., 'UNDO')` stops it if the version is not applied, or if a later version is still applied, so undos run in reverse order.
+- `finish_migration(..., 'UNDO')` writes a row of type `UNDO`. Earlier rows are never changed or deleted.
+- State at the top of the undo file what will be lost. If it would delete data, add a check that stops it.
+- Do not add `CASCADE` to get past an error; the error shows that another object still depends on the one being removed.
+- Run an undo on Neon only when the team has agreed.
+- The baseline (version 1) cannot be undone.
+
+What an undo can restore:
+
+| Change | Undo | What is lost |
+|---|---|---|
+| view, function, index, constraint | drop it | nothing; it can be created again |
+| new column | drop the column | the values stored in it |
+| new table | drop the table | its rows |
+| changed values | set the old values again, if they are known (as in `U006`) | nothing, if the old values are known; otherwise a backup or a Neon branch restore is needed |
+| deleted rows | no safe undo | needs a backup or a Neon branch restore |
+
+## File naming
+
+A file name is: a letter, a three-digit version number, **two** underscores, and a short name in lowercase letters, digits and single underscores.
+
+- `V###__short_name.sql`: the forward file of a version
+- `U###__short_name.sql`: its undo file, with the same number and name
+
+The file name written inside the file must match the file's own name; `start_migration` checks the pattern and the number.
 
 ## Permissions
 
-I did not change any permission on Neon. This is what the database owner would need to grant. Replace the role names.
+These are the grants a login needs. Replace `some_login` with the role name.
 
 To read the history:
 
@@ -251,44 +204,31 @@ GRANT USAGE ON SCHEMA meta TO some_login;
 GRANT SELECT ON meta.schema_history, meta.v_migration_history TO some_login;
 ```
 
-To run migrations, a login also needs:
+To run migrations, additionally:
 
 ```sql
 GRANT INSERT ON meta.schema_history TO some_login;
 GRANT SELECT, INSERT, DELETE ON meta.migration_in_progress TO some_login;
 ```
 
-and it must be allowed to change the object itself. In PostgreSQL only the owner of a table can alter it, so the login has to be the owner or a member of the role that owns the tables.
+The login must also be allowed to change the objects in the migration. In PostgreSQL only the owner of a table can alter it, so the login must own the tables or be a member of the owning role.
 
-Nobody except the owner gets UPDATE or DELETE on the log. That keeps it append-only. I tested these grants locally with test roles: a reader can read but cannot insert, update, delete or record a migration.
+No role except the owner receives `UPDATE` or `DELETE` on the log, which keeps it append-only.
 
-## What this does not do
+## Rules and limitations
 
-The log only knows about changes that go through a migration file. If someone changes a table by hand in pgAdmin, PostgreSQL does not write anything to `meta.schema_history`, and the rest of us won't know. Catching manual changes needs audit triggers. That is planned for a later sprint and is not part of this work.
+**Rules**
 
-## Rules we follow
+1. Never change tables directly on Neon; write a migration for the change.
+2. Tell the team which version number you are taking before you start.
+3. Run every migration on a local database first, and fix it until it runs without errors.
+4. Push the files to GitHub before running them on Neon.
+5. Run a migration on Neon only after the team has agreed, and check which connection the query tab uses before pressing run.
+6. Never edit a file that has already run on Neon. Fix it with a new migration.
+7. Keep one change per file.
+8. Do not run `DROP`, `TRUNCATE` or `DELETE` on Neon outside a reviewed migration.
 
-1. Don't change tables directly on Neon. Make a file here for it.
-2. Before you start, tell the group which version number you are taking.
-3. Run your file on your local PostgreSQL first and fix it until there is no error.
-4. Push the file to GitHub before you run it on Neon.
-5. If a file was already run on Neon, don't edit it. Make a new file with the next number to fix it.
-6. Keep one change in one file.
-7. Never run anything from `baseline/` or `examples/` on Neon.
-8. Production stays untouched. We only work on the `dev` branch.
+**Limitation**
 
-## Tests
-
-Everything is in `tests/baseline_migrations/`.
-
-- `bash tests/baseline_migrations/run_local_tests.sh` builds a private test server on your computer, runs all migrations and all tests on it, and removes it again. It does not connect to Neon or to your own PostgreSQL.
-- `bash tests/baseline_migrations/check_migration_files.sh` checks the file names. It needs no database.
-- `T01` to `T05` are SQL files you can open in pgAdmin. The top of each file says where it is safe to run.
-
-The results of the last run are in `reports/baseline_migration_verification.md`.
-
-## Be careful on Neon
-
-- Before you press run, look at which connection the query tab is using. Only run a file on Neon after it worked locally.
-- Don't run `DROP`, `TRUNCATE` or `DELETE` on Neon unless it is inside a migration file that the team has checked.
-- Before running a migration on Neon, run `neon_dev_checks/N2_migration_versions.sql` and check that the version is the next free number. Versions 2 to 6 are used (V006 is `V006__correct_transport_mode_capacity_class.sql`); if the next number is already taken, coordinate and renumber the migration before running it.
+The log only records changes made through migration files. A change made by hand (for example in pgAdmin) is not recorded anywhere, and the rest of the team cannot see it. Detecting such changes would require audit triggers, which are not part of this project.
+ 
