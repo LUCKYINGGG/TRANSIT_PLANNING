@@ -1,3 +1,5 @@
+-- AI used for repetitive creation of all the tests after the tests were design and samples created.
+
 -- appuser01: valid insert
 BEGIN;
 

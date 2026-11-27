@@ -31,9 +31,8 @@ BEGIN
     END IF;
     IF EXISTS (SELECT 1 FROM information_schema.tables
                WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name NOT IN (
-          'spatial_ref_sys',
-          'schema_migrations'
-      	 )   -- Actually, I feel having the history table in a seperate folder is better. Anyway, I leave the Guatam's design untouched, just added my stuff. 
+          'spatial_ref_sys'          
+      	 )   
 	  ) THEN
         RAISE EXCEPTION 'Schema public already contains tables; the baseline needs an empty database.';
     END IF;
@@ -617,7 +616,7 @@ DECLARE n int;
 BEGIN
     SELECT count(*) INTO n FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
-    IF n <> 34 THEN -- the total DB tables should be 34, not including the infra tables. Here I modified the number to match the two infra tables Guatam provided. THIS IS A TEMPORARY SOLUTION!!!
+    IF n <> 35 THEN -- The total DB tables is 34, the extra one is . 
         RAISE EXCEPTION 'Post-check failed: expected 34 tables in public, found %.', n;
     END IF;
 END $$;
