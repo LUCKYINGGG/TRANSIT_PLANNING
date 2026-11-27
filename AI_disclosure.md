@@ -18,6 +18,21 @@ Everything below was reviewed, run and understood by the member before it was su
 - Helped as a complementary scrum master. We implemented some parts of the Agile SCRUM framework to the project to help us deliver the project on time and track the workload. We did not implement the entire framework as time was limited to implement a role for scrum master.
 - Final review of the project for it to find any missing gaps.
 
+## Yug Dipakkumar Patel
+
+**Tools: ** Claude (Anthropic) OPUS 5.5, ChatGPT 6.2
+
+- Mainly for brainstorming, discussing ideas, and understanding different ways to approach project tasks.
+- To understand PostgreSQL, Neon, PostGIS, and how database migrations work.
+- To clear my doubts regarding database normalization, functional dependencies.
+- Took guidance on setting up the local database environment in pgAdmin and performing the feasibility test.
+- Discussed ideas for organizing migration and undo scripts and maintaining database migration history.
+- To understand the concept of triggers and helper functions in data migration and how they help maintain the migration history.
+- Asked for explanations of SQL errors, identify possible reasons behind them, and explore ways to resolve them.
+- Took suggestions on how to test and verify the database and migration workflow.
+- To review my understanding, identify possible gaps in my work, and improve my project documentation.
+- For finding the real Calgary datasets and for taking ideas that how we can filter data from the source datasets we got from the Calgary website.
+
 ## Ying Tao
 
 **Tools: ** ChatGPT 6.2, Claude (Anthropic) OPUS 5.5
