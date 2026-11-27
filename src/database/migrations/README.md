@@ -56,6 +56,10 @@ Everything here is plain PostgreSQL (SQL and PL/pgSQL) and is run from pgAdmin 4
 | `U003__add_trip_delay_view.sql` | the undo of version 3 |
 | `V004__correct_names_and_nullability.sql` | version 4. Corrects reviewed table/column names and nullability. |
 | `U004__correct_names_and_nullability.sql` | the undo of version 4 |
+| `V005__worker_optional_proposal_description_required.sql` | version 5. Worker optional while an order is Open or Cancelled; proposal description and inspection overall_condition required. |
+| `U005__worker_optional_proposal_description_required.sql` | the undo of version 5 |
+| `V006__add_postgis_locations.sql` | version 6. Adds PostGIS and a generated `location` column on stop and community, for queries Q01 and Q02. |
+| `U006__add_postgis_locations.sql` | the undo of version 6 (keeps the PostGIS extension) |
 | `baseline/` | version 1 (the 34 tables), one file per table, with an undo file for each. It has its own README. |
 | `examples/` | one worked example made from the template, with its undo. For practice on a local database only. |
 | `history_queries/` | five read-only queries to look at the log |
