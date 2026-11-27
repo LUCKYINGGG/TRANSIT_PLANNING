@@ -58,10 +58,10 @@ The database was designed to manage five main categories of information:
 Requirements: PostgreSQL 18, the PostGIS extension and pgAdmin 4.
 
 1. Create an empty database named `neondb` (`src/database/schema/00_create_database.sql`, or in pgAdmin). The scripts check this name.
-2. Run `src/database/schema/baseline_from_sqlserver.sql` (version 1).
-3. Run `src/database/migrations/V002` to the last version in number order.
-4. Run `src/database/seed/01_...` to `07_...` in order, then `99_check_seed.sql`. It returns three results; in the second one (the rules), every row must say `ok = true`. pgAdmin shows only the last result of a file, so select that query on its own and run it to see the rules.
-5. Enable PostGIS (needed by Q01 and Q02 only) `CREATE EXTENSION IF NOT EXISTS postgis;`.
+2. In that database, enable PostGIS: `CREATE EXTENSION IF NOT EXISTS postgis;`. The baseline checks for it, and Q01 and Q02 use it.
+3. Run `src/database/schema/baseline_from_sqlserver.sql` (version 1).
+4. Run `src/database/migrations/V002` to the last version in number order.
+5. Run `src/database/seed/01_...` to `07_...` in order, then `99_check_seed.sql`. It returns three results; in the second one (the rules), every row must say `ok = true`. pgAdmin shows only the last result of a file, so select that query on its own and run it to see the rules.
 6. Run any file in `src/database/queries/`.
 
 ## Shared cloud database (Neon)

@@ -624,7 +624,7 @@ END $$;
 INSERT INTO meta.schema_history (version, description, type, script, notes, execution_time_ms, success)
 VALUES (1, 'PostgreSQL baseline equivalent to SQL Server schema version 1', 'BASELINE',
         'baseline_from_sqlserver.sql',
-        'Consolidates changes Ying recieved before reading week: 34 tables in public plus one in meta.schema_history.',
+        'Consolidates changes Ying recieved before reading week: 35 tables in public plus one in meta.schema_history.',
         (extract(epoch FROM clock_timestamp() - now()) * 1000)::int, true);
 
 COMMIT;
