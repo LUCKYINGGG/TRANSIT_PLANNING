@@ -82,3 +82,5 @@ The team's shared database runs on [Neon](https://neon.tech), a hosted PostgreSQ
    Example: stop `7190` (stop_id 837, EB Symons Valley PY @ Evanspark BV NW) appears in `proposal_stop` for proposal 3 (New Route) and proposal 4 (Accessibility Upgrade). It is an existing stop served by route 115, but nothing in `stop` says so, so it can be mistaken for a proposed stop.
    Impact: a planned stop cannot be stored, so a `New Stop` proposal can only be linked to an existing nearby stop, and the planned stop's location is not recorded.
    Future work: add a `stop_status` attribute (for example Active / Planned), as `route` already has with `route_status`.
+2. **Rule R3 is not enforced by the schema.**
+   R3 says an inspection finding concerns a feature of the inspected stop. After normalization (D2), `inspection_finding.feature_type_id` references `feature_type`, so the database cannot check that the stop actually has that feature
