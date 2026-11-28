@@ -52,3 +52,13 @@ Everything below was reviewed, run and understood by the member before it was su
 - Used Codex to compare the SQL constraint tests with the results recorded in `TestCases.xlsx`. It suggested additional test cases and drafted a SQL query to check vehicle capacity.
 - Used Codex to review how Q01 and Q02 measure access from a community centre and how Q09 reports the population of communities where stops lack key features.
 
+## Gautam Patel
+
+** ChatGpt 6.2 and Claude Sonnet
+
+- Mainly to verify that the work I had already done was correct and optimized, not to produce it.
+- I assessed the correctness of the work that I previously done concerning normalization by checking for errors and constraints in the decomposition process and functional dependencies. Once I evaluated each of my suggestions, I implemented only those with which I agreed.
+- I shared the SQL queries I created to see whether they were accurate or optimal and whether they required any improvement (e.g., joins, filtering). I redid the queries to verify the results before any of my changes were made.
+- I conducted studies related to using the PostGIS functionalities optimally.
+- Took help setting up the Neon database for the project.
+
