@@ -1,4 +1,4 @@
--- Q07: Routes that look under capacity at peak hours
+-- Q07: Routes that look crowded (not enough capacity) at peak hours
 -- Which routes look under capacity at peak hours?
 -- Tables: trip, vehicle, schedule, route, transport_mode
 --

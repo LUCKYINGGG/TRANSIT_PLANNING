@@ -125,8 +125,10 @@ FROM (
                 + (SELECT count(*) FROM public.inspector n WHERE n.user_id = e.user_id)
                 + (SELECT count(*) FROM public.maintenance_worker m WHERE m.user_id = e.user_id) <> 1), 0
     UNION ALL
-    SELECT 14, 'User who is both an employee and a rider',
-           (SELECT count(*) FROM public.employee e JOIN public.rider r USING (user_id)), 0
+    SELECT 14, 'User who is neither an employee nor a rider',
+           (SELECT count(*) FROM public.app_user u
+            WHERE NOT EXISTS (SELECT 1 FROM public.employee e WHERE e.user_id = u.user_id)
+              AND NOT EXISTS (SELECT 1 FROM public.rider r WHERE r.user_id = u.user_id)), 0
     UNION ALL
     SELECT 15, 'Inspection done after the inspector''s certificate ran out (on purpose: 1)',
            (SELECT count(*) FROM public.inspection n
