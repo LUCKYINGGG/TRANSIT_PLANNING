@@ -2,7 +2,7 @@ INSERT INTO app_user (user_id, first_name, last_name, email, phone, registered_a
 OVERRIDING SYSTEM VALUE
 VALUES (9001, 'Ana', 'Lopez', 'ana.lopez@itpms.test', '403-555-0199', '2026-11-01 09:00', 'x');
 
-SELECT * FROM app_user;
+SELECT * FROM app_user ORDER BY registered_at DESC;
 
 DELETE  FROM app_user WHERE user_id = 9001;
 
